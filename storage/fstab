@@ -1,0 +1,12 @@
+# /etc/fstab: static file system information.
+#
+# Use 'blkid' to print the universally unique identifier for a
+# device; this may be used with UUID= as a more robust way to name devices
+# that works even if disks are added and removed. See fstab(5).
+#
+# <file system> <mount point>   <type>  <options>       <dump>  <pass>
+# / was on /dev/sda3 during curtin installation
+/dev/disk/by-uuid/0af5ef0a-afb7-44c8-917c-33d039e8bc19 / ext4 defaults 0 1
+/swap.img	none	swap	sw	0	0
+/dev/vg_storage/lv_public       /srv/storage/public       ext4    defaults    0  2
+/dev/vg_storage/lv_engineering  /srv/storage/engineering  ext4    defaults    0  2

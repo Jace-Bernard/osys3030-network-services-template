@@ -1,0 +1,9 @@
+zone "innovate.lab" {
+    type master;
+    file "/etc/bind/db.innovate.lab";
+};
+
+zone "0.104.10.in-addr.arpa" {
+    type master;
+    file "/etc/bind/db.10.104.0";
+};
