@@ -1,25 +1,24 @@
-# OSYS3030 - Linux Network Appliance Documentation
+# OSYS3030 - Enterprise Linux Network Appliance Documentation
 
-> **Student Name:** Jace  
-> **Student ID / VMID:** w0444779 / 104
-> 
-> **Repository:** https://github.com/Jace-Bernard/osys3030-network-services-template
-> 
-> **Instructor:** Matt Redmond  
-> **Course:** OSYS3030 - Network Services Using Linux  
+- **Student Name:** Jace Bernard
+- **Student ID / VMID:** w0444779 / 104
+- **Repository:** https://github.com/Jace-Bernard/osys3030-network-services-template
+- **Instructor:** Matt Redmond
+- **Course:** OSYS3030 - Network Services Using Linux
 
 ---
 
 ## 1. Appliance Overview
-A high-level summary of your multi-homed Linux server appliance, its purpose, and its role as a gateway/router for the private internal network.
+A multi-homed Enterprise Linux network appliance acting as a gateway router, security boundary, and core infrastructure server for both local LAN clients and remote VPN users.
 
-* **Operating System:** Ubuntu Server 24.04 LTS (Noble Numbat)
-* **Hostname:** `server-104` 
-* **Primary Roles:**
-  * Router & Firewall (UFW + iptables NAT masquerading)
-  * Recursive & Authoritative DNS (BIND9)
-  * Dynamic Host Configuration Protocol (Kea DHCPv4)
-  * Secure Remote Administration (OpenSSH)
+- **Operating System:** Ubuntu Server 24.04 LTS (Noble Numbat)
+- **Hostname:** `server-104`
+- **Primary Roles:**
+  - **Core Networking & Security:** Router & Firewall (UFW + iptables NAT masquerading), Authoritative & Recursive DNS (BIND9), Dynamic IP Allocation (Kea DHCPv4), Hardened OpenSSH
+  - **Web & Reverse Proxy:** Nginx virtual hosts / reverse proxy (`web.innovate.lab`, `app.innovate.lab`)
+  - **Storage & Directory Services:** LVM storage (`vg_storage` mounted at `/srv/storage/engineering`), Samba SMB file sharing (`[Engineering]`), and OpenLDAP authentication via SSSD
+  - **Observability:** SNMPv3 (`authPriv`) monitoring and centralized `rsyslog` logging
+  - **Remote Access:** WireGuard VPN gateway (`wg0`) for encrypted remote client connectivity
 
 ---
 
@@ -28,29 +27,31 @@ A high-level summary of your multi-homed Linux server appliance, its purpose, an
 ```text
               +------------------------------------------+
               |           WAN / NSCC Network             |
-              |             10.20.0.153/24               |
-              +---------------------+--------------------+
-                                    |
-                                    | (DHCP / Static IP)
-                                 [ens18] (10.20.0.153/23)
-                       +------------+------------+
-                       |   OSYS3030 Linux Server |
-                       |      (Your Appliance)   |
-                       +------------+------------+
-                                 [ens19]
-                                    | (10.104.0.250/24)
-                                    |
-              +---------------------+--------------------+
-              |        Isolated Private VLAN (vmbr5)      |
-              |             10.104.0.0/24                 |
-              +---------------------+--------------------+
-                                    |
-                                    | (DHCP: 10.104.0.10 - .200)
-                                 [eth0]
-                       +------------+------------+
-                       |    Alpine Client VM     |
-                       |       (VM 91 104)       |
-                       +-------------------------+
+              |             10.20.0.0/23                 |
+              +----------+--------------------+----------+
+                         |                    |
+                         | (DHCP/Static)      | (Encrypted UDP 51820)
+                      [ens18]              [wg0]
+                 (10.20.0.153/23)     (10.100.0.1/24)
+              +----------+--------------------+----------+
+              |       OSYS3030 Enterprise Appliance      |
+              |               (server-104)               |
+              +----------+--------------------+----------+
+                         |                    |
+                      [ens19]                 +---> [Windows 11 Client - ISEC2700]
+                 (10.104.0.250/24)                  (VPN IP: 10.100.0.3/32)
+                         |
+              +----------+-------------------------------+
+              |      Isolated Private VLAN (vmbr5)       |
+              |             10.104.0.0/24                |
+              +----------+-------------------------------+
+                         |
+                         | (DHCP: 10.104.0.10 - .200)
+                      [eth0]
+              +----------+-------------------------------+
+              |         Alpine Linux Client VM           |
+              |      (VM 91104 / VPN: 10.100.0.2/32)     |
+              +------------------------------------------+
 ```
 
 | Interface | Network Zone | IP Address / Subnet | Purpose |
