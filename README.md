@@ -56,8 +56,9 @@ A multi-homed Enterprise Linux network appliance acting as a gateway router, sec
 
 | Interface | Network Zone | IP Address / Subnet | Purpose |
 | :--- | :--- | :--- | :--- |
-| `ens18` | WAN / External | `10.20.0.153>/23` | Upstream internet & SSH management |
+| `ens18` | WAN / External | `10.20.0.153/23` | Upstream internet & SSH management |
 | `ens19` | LAN / Internal | `10.104.0.250/24` | Default gateway & service binding for clients |
+| `wg0` | VPN Tunnel     | `10.100.0.1/24`   | Encrypted WireGuard overlay for remote Samba/LAN access |
 
 ---
 
@@ -65,12 +66,15 @@ A multi-homed Enterprise Linux network appliance acting as a gateway router, sec
 
 | Directory | Service | Daemon | Listening Ports | Description |
 | :--- | :--- | :--- | :--- | :--- |
-| [`hardening/`](./hardening/) | SSH / Host Security | `sshd` | TCP 22 | Hardened SSH configuration, root restrictions |
-| [`dns/`](./dns/) | BIND9 DNS | `named` | UDP/TCP 53 | Authoritative for `innovate.lab` & recursive forwarder |
-| [`dhcp/`](./dhcp/) | Kea DHCPv4 | `kea-dhcp4` | UDP 67 | Scoped dynamic IP lease allocation for LAN |
-| [`fw/`](./fw/) | UFW Firewall & NAT | `ufw` / `iptables` | N/A | State-tracking firewall & packet masquerading |
+| [`hardening/`](./hardening/) | SSH / Host Security | `sshd` | TCP 22 | Hardened SSH configuration and root login restrictions |
+| [`dns/`](./dns/) | BIND9 DNS | `named` | UDP/TCP 53 | Authoritative DNS for `innovate.lab` and recursive forwarding |
+| [`dhcp/`](./dhcp/) | Kea DHCPv4 | `kea-dhcp4` | UDP 67 | Scoped dynamic IP lease allocation (`10.104.0.10–10.104.0.200`) for LAN clients |
+| [`fw/`](./fw/) | UFW Firewall & NAT | `ufw` / `iptables` | N/A | Stateful firewall and LAN-to-WAN packet masquerading |
+| [`web/`](./web/) | Nginx Web / Proxy | `nginx` | TCP 80 / 443 | Virtual hosts and reverse proxy for `web.innovate.lab` and `app.innovate.lab` |
+| [`storage/`](./storage/) | LVM, Samba & LDAP | `smbd`, `sssd` | TCP 445 | LVM-backed `/srv/storage/engineering` share integrated with OpenLDAP/SSSD |
+| [`observability/`](./observability/) | SNMPv3 & Logging | `snmpd`, `rsyslog` | UDP 161, UDP/TCP 514 | SNMPv3 (`authPriv`) monitoring and centralized syslog |
+| [`vpn/`](./vpn/) | WireGuard VPN | `wg-quick@wg0` | UDP 51820 | Encrypted remote access tunnel for Alpine and Windows peers |
 | [`scripts/`](./scripts/) | Automation | Bash | N/A | Automated deployment and verification scripts |
-
 ---
 
 ## 4. Base OS & Netplan Prerequisites
